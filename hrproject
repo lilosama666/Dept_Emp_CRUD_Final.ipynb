@@ -1,0 +1,92 @@
+import sqlite3
+
+# Connect to database
+conn = sqlite3.connect("company.db")
+cursor = conn.cursor()
+
+# Create tables
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS Department (
+    dept_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    dept_name TEXT NOT NULL
+)
+""")
+
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS Employee (
+    emp_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    emp_name TEXT NOT NULL,
+    salary REAL,
+    dept_id INTEGER,
+    FOREIGN KEY (dept_id) REFERENCES Department(dept_id)
+)
+""")
+
+conn.commit()
+
+# -------- DEPARTMENT CRUD --------
+
+def add_department(name):
+    cursor.execute("INSERT INTO Department (dept_name) VALUES (?)", (name,))
+    conn.commit()
+    print("Department added.")
+
+def view_departments():
+    cursor.execute("SELECT * FROM Department")
+    for row in cursor.fetchall():
+        print(row)
+
+def update_department(dept_id, new_name):
+    cursor.execute("UPDATE Department SET dept_name=? WHERE dept_id=?", (new_name, dept_id))
+    conn.commit()
+    print("Department updated.")
+
+def delete_department(dept_id):
+    cursor.execute("DELETE FROM Department WHERE dept_id=?", (dept_id,))
+    conn.commit()
+    print("Department deleted.")
+
+# -------- EMPLOYEE CRUD --------
+
+def add_employee(name, salary, dept_id):
+    cursor.execute(
+        "INSERT INTO Employee (emp_name, salary, dept_id) VALUES (?, ?, ?)",
+        (name, salary, dept_id)
+    )
+    conn.commit()
+    print("Employee added.")
+
+def view_employees():
+    cursor.execute("""
+    SELECT emp_id, emp_name, salary, dept_name
+    FROM Employee
+    JOIN Department ON Employee.dept_id = Department.dept_id
+    """)
+    for row in cursor.fetchall():
+        print(row)
+
+def update_employee(emp_id, new_salary):
+    cursor.execute("UPDATE Employee SET salary=? WHERE emp_id=?", (new_salary, emp_id))
+    conn.commit()
+    print("Employee updated.")
+
+def delete_employee(emp_id):
+    cursor.execute("DELETE FROM Employee WHERE emp_id=?", (emp_id,))
+    conn.commit()
+    print("Employee deleted.")
+
+# -------- SAMPLE DATA --------
+
+add_department("IT")
+add_department("HR")
+
+add_employee("Juan Dela Cruz", 25000, 1)
+add_employee("Maria Santos", 30000, 1)
+
+print("\nDepartments:")
+view_departments()
+
+print("\nEmployees:")
+view_employees()
+
+conn.close()
